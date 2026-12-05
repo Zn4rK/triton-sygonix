@@ -9,7 +9,7 @@
 |---|---|---|
 | Medbringare | `stl/triton-medbringare.stl` | Sitter på motoraxeln och driver röret via ribbspåren. 28,2 mm, 17,32 mm hög. Metallbrickan från den gamla medbringaren läggs i en ficka – pausa utskriften vid ca 5,2 mm. 18 mm urtag för låsringen i toppen. |
 | Krage | `stl/triton-krage.stl` | Snäppring på motorns hals (23,4 mm) som centrerar röret. Hål 23,6 mm, 28,3 mm in i röret, fläns 29,5 × 2 mm, total höjd 7,4 mm, 8 mm öppning – värm den före montering. |
-| Cap | `stl/triton-cap.stl` | Ändplugg på sidan utan motor, för den snurrande delen från motorns fäste. Plugg 28,4 mm (presspassning), sköld 40,5 × 3 mm, hål 15,6 mm × 24,2 mm djupt med plan läpp (12 mm hål, 2 mm tjock). Skriv ut med skölden nedåt, 0,2 mm lager. |
+| Cap | `stl/triton-cap.stl` | Ändplugg på sidan utan motor, för den snurrande delen från motorns fäste. Plugg 28,4 mm (presspassning), sköld 40,5 × 3 mm, hål 15,6 mm som från 22,55 mm djup smalnar av i 45° till 12 mm, totallängd 25,4 mm. Skriv ut med skölden nedåt, inga stöd behövs. |
 | Testring | `stl/triton-testring.stl` | 5 mm ring för att prova passning och ribbvinklar i röret. |
 | Ficktest | `stl/triton-brickficka-test.stl` | Testbit för metallbrickans ficka. |
 

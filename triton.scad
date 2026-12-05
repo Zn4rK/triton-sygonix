@@ -55,13 +55,12 @@ cap_flange_t = 3;
 // Hålet för den snurrande delen från motorns fäste (delen mäter 14,3 mm)
 pin_d = 15.6;
 pin_fit = 0;
-// Så djupt går delen in, räknat från flänsens utsida
-pin_depth = 24.2;
-// Läpp i botten av hålet
-lip_t = 2;
+// Här börjar 45°-läppen, räknat från sköldens utsida. Delens 14,3 mm-kant
+// landar på konen 0,65 mm längre ner, dvs. på 23,2 mm djup
+pin_depth = 22.55;
+// Läpp i botten av hålet (kon + rak del), ger totallängd 25,4 mm
+lip_t = 2.85;
 lip_id = 12;
-// Lagerhöjd för läppens två brolager
-bridge_h = 0.2;
 
 /* [Testring] */
 ring_h = 5;
@@ -204,7 +203,7 @@ module collar() {
   }
 }
 
-// Skriv ut med flänsen nedåt.
+// Skriv ut med skölden nedåt, inga stöd behövs.
 module cap() {
   c = 1.0;
   total = pin_depth + lip_t;
@@ -228,19 +227,9 @@ module cap() {
     }
     translate([0, 0, -1]) cylinder(h = pin_depth + 1, d = pin_d + pin_fit);
     translate([0, 0, -1]) cylinder(h = total + 2, d = lip_id);
-    // Plan läpp: två brolager i stället för en ring i luften
+    // 45° läpp så att inget skrivs ut i luften
     translate([0, 0, pin_depth])
-      linear_extrude(bridge_h)
-        intersection() {
-          circle(d = pin_d + pin_fit);
-          square([40, lip_id], center = true);
-        }
-    translate([0, 0, pin_depth + bridge_h])
-      linear_extrude(bridge_h)
-        intersection() {
-          circle(d = pin_d + pin_fit);
-          square(lip_id, center = true);
-        }
+      cylinder(h = (pin_d + pin_fit - lip_id) / 2, d1 = pin_d + pin_fit, d2 = lip_id);
   }
 }
 
