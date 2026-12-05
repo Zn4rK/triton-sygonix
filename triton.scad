@@ -4,7 +4,7 @@
 // från båda rörändarna.
 
 /* [Del] */
-part = "wheel"; // [wheel, collar, test_ring, plate_test]
+part = "wheel"; // [wheel, collar, cap, test_ring, plate_test]
 
 /* [Rör] */
 tube_id = 28.2;
@@ -33,10 +33,10 @@ plate_cover = 3.06;
 /* [Krage på motorsidan] */
 // Lite större än röret för friktion
 collar_od = 28.3;
-// Halsen på motorn som kragen snäpps på
-collar_bore = 23.4;
+// Halsen på motorn (23,4 mm) + spel så att kragen glider
+collar_bore = 23.6;
 // Öppning i ringen för att snäppa på den från sidan
-gap_w = 14;
+gap_w = 10;
 // Mellan två ribbspår
 gap_a = 294.5;
 // Hylsans längd in i röret (totalt 7,8 mm med flänsen)
@@ -45,6 +45,23 @@ collar_len = 5.8;
 collar_slot_d = 1.0;
 flange_d = 29.5;
 flange_t = 2;
+
+/* [Cap på andra sidan] */
+// Lite större än röret för presspassning
+cap_od = 28.4;
+// Större än röret, som en sköld så att väven inte rullar av
+cap_flange_d = 40.5;
+cap_flange_t = 3;
+// Hålet för den snurrande delen från motorns fäste (delen mäter 14,3 mm)
+pin_d = 15.6;
+pin_fit = 0;
+// Så djupt går delen in, räknat från flänsens utsida
+pin_depth = 24.2;
+// Läpp i botten av hålet
+lip_t = 2;
+lip_id = 12;
+// Lagerhöjd för läppens två brolager
+bridge_h = 0.2;
 
 /* [Testring] */
 ring_h = 5;
@@ -187,7 +204,48 @@ module collar() {
   }
 }
 
+// Skriv ut med flänsen nedåt.
+module cap() {
+  c = 1.0;
+  total = pin_depth + lip_t;
+  h = total - cap_flange_t;
+  difference() {
+    union() {
+      cylinder(h = cap_flange_t, d = cap_flange_d);
+      translate([0, 0, cap_flange_t])
+        intersection() {
+          linear_extrude(h)
+            difference() {
+              circle(d = cap_od);
+              slots();
+            }
+          union() {
+            cylinder(h = h - c, d = cap_od);
+            translate([0, 0, h - c])
+              cylinder(h = c, d1 = cap_od, d2 = cap_od - 2 * c);
+          }
+        }
+    }
+    translate([0, 0, -1]) cylinder(h = pin_depth + 1, d = pin_d + pin_fit);
+    translate([0, 0, -1]) cylinder(h = total + 2, d = lip_id);
+    // Plan läpp: två brolager i stället för en ring i luften
+    translate([0, 0, pin_depth])
+      linear_extrude(bridge_h)
+        intersection() {
+          circle(d = pin_d + pin_fit);
+          square([40, lip_id], center = true);
+        }
+    translate([0, 0, pin_depth + bridge_h])
+      linear_extrude(bridge_h)
+        intersection() {
+          circle(d = pin_d + pin_fit);
+          square(lip_id, center = true);
+        }
+  }
+}
+
 if (part == "wheel") wheel();
+if (part == "cap") cap();
 if (part == "collar") collar();
 if (part == "plate_test") plate_test();
 if (part == "test_ring") test_ring();
