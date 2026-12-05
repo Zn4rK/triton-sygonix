@@ -2,7 +2,7 @@ import numpy as np, trimesh
 from manifold3d import Manifold, CrossSection, set_circular_segments
 set_circular_segments(160)
 tube_id=28.2; angles=[0,49,180,229]; slot_w=0.85; slot_d=1.0
-c_od=28.3; c_bore=23.6; gap_w=10; gx=((c_bore/2)**2-(gap_w/2)**2)**0.5; gap_a=294.5; c_len=5.8; fl_d=29.5; fl_t=2; ch=0.4
+c_od=28.3; c_bore=23.6; gap_w=8; gx=((c_bore/2)**2-(gap_w/2)**2)**0.5; gap_a=294.5; c_len=5.4; fl_d=29.5; fl_t=2; ch=0.4
 sl=CrossSection()
 for a in angles: sl+=CrossSection.square([slot_d+2,slot_w]).translate([tube_id/2-slot_d,-slot_w/2]).rotate(a)
 sleeve=(CrossSection.circle(c_od/2)-sl).extrude(c_len) ^ (Manifold.cylinder(c_len-ch,c_od/2)+Manifold.cylinder(ch,c_od/2,c_od/2-ch).translate([0,0,c_len-ch]))
