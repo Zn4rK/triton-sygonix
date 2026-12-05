@@ -13,6 +13,16 @@
 | Testring | `stl/triton-testring.stl` | 5 mm ring för att prova passning och ribbvinklar i röret. |
 | Ficktest | `stl/triton-brickficka-test.stl` | Testbit för metallbrickans ficka. |
 
+## Skriva ut medbringaren
+
+Medbringaren återanvänder metallbrickan från den gamla medbringaren – det är den som överför momentet från motoraxeln.
+
+1. Ta ur metallbrickan (korsformad, 22 mm, 2 mm tjock) ur den gamla medbringaren.
+2. Lägg in en paus i slicern på det första lagret som täcker brickans ficka, ca 5,2 mm upp. STL-filen innehåller ingen paus – hitta lagret i förhandsvisningen.
+3. När skrivaren pausar: lägg brickan i fickan och fortsätt utskriften så att den byggs in.
+
+Skriv gärna ut `stl/triton-brickficka-test.stl` först för att kontrollera att brickan passar i fickan.
+
 ## Källa
 
 - `triton.scad` – parametrisk OpenSCAD-modell med alla delar (`part = "wheel" | "collar" | "cap" | "test_ring" | "plate_test"`).
