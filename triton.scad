@@ -4,7 +4,7 @@
 // från båda rörändarna.
 
 /* [Del] */
-part = "wheel"; // [wheel, collar, cap, wall_plug, wall_cradle, holder, test_ring, plate_test]
+part = "wheel"; // [wheel, collar, cap, wall_plug, wall_cradle, wall_cover, wall_jig, holder, test_ring, plate_test]
 
 /* [Rör] */
 tube_id = 28.2;
@@ -90,28 +90,44 @@ h_leg_h = 25;
 h_mirror = false;
 
 /* [Väggfäste: plugg + hållare] */
-// Stjärnhålet i motorns ändar: över motstående tandtoppar (uppmätt, tolkning antagen)
-sp_minor = 7.47;
-// Över motstående spår (uppmätt, tolkning antagen)
+// Stjärnhålet i motorns ändar är ett runt hål med 8 flikar.
+// Över motstående flikar (uppmätt)
 sp_major = 11.2;
-sp_n = 8;
+// Flikarnas bredd (uppmätt)
+sp_lobe = 2.47;
+// Över tänderna mellan flikarna – UPPSKATTAT ur foto
+sp_minor = 8.8;
 // Pluggens längd in i hålet (hålet är 18 mm djupt, uppmätt)
-sp_len = 17;
-// Tandbredd – UPPSKATTAT
-sp_tooth = 1.6;
+sp_len = 16;
+// Spel på diametrarna respektive tandbredden
+sp_fit_d = 0.2;
+sp_fit_w = 0.12;
+// Spel för tungan i hållarens spår
 sp_fit = 0.3;
 // Pluggens tunga: bredd över planen, tjocklek
 tg_w = 12;
 // Plan utskriftsyta så här långt ovanför axeln, på både tunga och splines
-tg_up = 3.3;
+tg_up = 3.6;
 tg_t = 5;
-// Hållarens platta mot väggen
-pl_w = 46;
-pl_h = 26;
-pl_t = 3;
-blk_wall = 5;
-blk_top = 10;
-scr_x = 17.5;
+// Hållaren: rund skiva som matchar motorns ände, utan rygg (väggen är rygg)
+cr_d = 48;
+// Tungan förs in framifrån och sjunker sedan så här långt ner i sitt säte
+cr_drop = 4;
+// Första hålet sitter på mittlinjen
+cr_screws = [[0, -16], [-15, 3], [5, 17]];
+// Spegelvänd för andra väggen
+cr_mirror = false;
+// Täckplugg: spel och snäppklackens läge
+cv_fit = 0.2;
+cv_bump_x = 9;
+// Jigg: undersidans läge, bredd, frontplattans tjocklek, vaggans överkant,
+// stegens bredd upp till tungan, tungans höjd
+jig_base = -29;
+jig_w = 44;
+jig_face = 2;
+jig_chord = -10;
+jig_strip = 16;
+jig_key_h = 4;
 
 /* [Testring] */
 ring_h = 5;
@@ -332,61 +348,130 @@ module tongue2d(w, up) {
 }
 
 // Skriv ut liggande på den plana ytan (y = +tg_up nedåt), så att lagren går
-// längs axeln. Tänderna som då skulle hänga i luften (uppåt och de två åt
-// sidorna) är utelämnade.
+// längs axeln. Tanden mot byggplattan är utelämnad och de två åt sidorna har
+// 45° undersida.
 module wall_plug() {
   c = 0.6;
-  rmaj = (sp_major - sp_fit) / 2;
+  rc = (sp_minor - sp_fit_d) / 2;
+  rm = (sp_major - sp_fit_d) / 2;
+  w = sp_lobe - sp_fit_w;
+  ri = rc - 0.2;
+  module side_tooth() polygon([[0, -w / 2], [rm, -w / 2], [rm, w / 2 - (rm - ri)], [ri, w / 2], [0, w / 2]]);
   linear_extrude(tg_t) offset(r = 0.6) offset(delta = -0.6) tongue2d(tg_w, tg_up);
   translate([0, 0, tg_t])
     intersection() {
       linear_extrude(sp_len)
         intersection() {
           union() {
-            circle(d = sp_minor - sp_fit);
+            circle(r = rc);
             for (a = [45, 135, 180, 225, 315])
-              rotate(-a) translate([-sp_tooth / 2, 0]) square([sp_tooth, rmaj]);
+              rotate(-a) translate([-w / 2, 0]) square([w, rm]);
+            side_tooth();
+            mirror([1, 0]) side_tooth();
           }
-          circle(r = rmaj);
+          circle(r = rm);
           translate([-20, -40 + tg_up]) square(40);
         }
       union() {
-        cylinder(h = sp_len - c, r = rmaj);
-        translate([0, 0, sp_len - c]) cylinder(h = c, r1 = rmaj, r2 = rmaj - c);
+        cylinder(h = sp_len - c, r = rm);
+        translate([0, 0, sp_len - c]) cylinder(h = c, r1 = rm, r2 = rm - c);
       }
     }
 }
 
-// Skruvas på väggen; pluggens tunga sänks ner i spåret uppifrån.
-// Skriv ut med plattan mot byggplattan.
+// Spårets form i hållaren: säte + kanal framåt (+x) med avfasad mynning
+module cradle_path2d() {
+  sw = tg_w + sp_fit;
+  fl = -sw / 2;
+  roof = tg_up + cr_drop + 0.4;
+  offset(r = -0.6) offset(r = 1.2) offset(r = -0.6) {
+    translate([-sw / 2, fl]) square([sw, roof - fl]);
+    translate([-sw / 2, fl + cr_drop]) square([cr_d, roof - fl - cr_drop]);
+  }
+  polygon([[cr_d / 2 - 4, fl + cr_drop], [cr_d / 2 + 1, fl + cr_drop - 2.5],
+           [cr_d / 2 + 1, roof + 2.5], [cr_d / 2 - 4, roof]]);
+}
+
+// Skruvas på väggen. Pluggens tunga förs in framifrån (+x) och sjunker ner i
+// sitt säte. Tjockleken är avståndet från vägg till motorns ändyta.
+// Skriv ut liggande, valfri sida nedåt.
 module wall_cradle() {
   sw = tg_w + sp_fit;
-  blk_d = tg_t + 0.2;
+  cr_t = tg_t + 0.2;
+  yf = -sw / 2 + cr_drop;
+  mirror([cr_mirror ? 1 : 0, 0, 0])
   difference() {
-    union() {
-      linear_extrude(pl_t) offset(r = 3) offset(delta = -3) square([pl_w, pl_h], center = true);
-      translate([0, 0, pl_t])
-        linear_extrude(blk_d)
-          difference() {
-            translate([-(sw / 2 + blk_wall), -(sw / 2 + blk_wall)])
-              square([sw + 2 * blk_wall, sw / 2 + blk_wall + blk_top]);
-            offset(r = 0.5) offset(delta = -0.5) tongue2d(sw, blk_top + 5);
-            translate([-sw / 2, blk_top - 5]) square([sw, 10]);
-            polygon([[-sw / 2, blk_top - 1.5], [sw / 2, blk_top - 1.5],
-                     [sw / 2 + 1.5, blk_top + 0.1], [-sw / 2 - 1.5, blk_top + 0.1]]);
-          }
-    }
-    for (sx = [-scr_x, scr_x])
-      translate([sx, 0, 0]) {
-        translate([0, 0, -1]) cylinder(h = pl_t + 2, d = 4.5);
-        translate([0, 0, pl_t - 1.59]) cylinder(h = 1.6, d1 = 4.5, d2 = 7.7);
+    linear_extrude(cr_t)
+      difference() {
+        circle(d = cr_d);
+        cradle_path2d();
+        // Spår för täckpluggens snäppklack
+        translate([cv_bump_x, yf]) circle(r = 0.55);
       }
+    for (p = cr_screws)
+      translate([p[0], p[1], 0]) {
+        translate([0, 0, -1]) cylinder(h = cr_t + 2, d = 4.5);
+        translate([0, 0, cr_t - 2.29]) cylinder(h = 2.3, d1 = 4.5, d2 = 9.1);
+      }
+  }
+}
+
+// Täckplugg: fyller kanalen och utrymmet ovanför tungan, så att öppningen inte
+// syns och tungan inte kan lyftas ur. Fjädrande arm med klack som snäpper i
+// kanalens golv. Vänd på den för andra väggen.
+module wall_cover() {
+  sw = tg_w + sp_fit;
+  yf = -sw / 2 + cr_drop;
+  x_in = sw / 2 + cv_fit;
+  linear_extrude(tg_t) {
+    difference() {
+      offset(delta = -cv_fit)
+        difference() {
+          intersection() { cradle_path2d(); circle(d = cr_d); }
+          translate([-20, -20]) square([sw / 2 + 20.05, tg_up + 20.05]);
+        }
+      translate([x_in - 1, yf + cv_fit + 1.6]) square([cr_d / 2 - 4.5 - x_in + 1, 0.8]);
+    }
+    intersection() {
+      translate([cv_bump_x, yf + 0.1]) circle(r = 0.45);
+      translate([cv_bump_x - 1, yf - 1]) square(2);
+    }
+  }
+}
+
+// Jigg: en liten vagga. Den plana undersidan vilar på ett vattenpass som hålls
+// mot väggen, hållarens runda kant ligger i bågen och en tunga formad som
+// sätet går in i hållarens spår och låser vridningen. Symmetrisk, så samma
+// jigg passar båda hållarna, och alla tre skruvarna går att komma åt.
+// Skriv ut med den platta sidan mot byggplattan.
+module wall_jig() {
+  cr_t = tg_t + 0.2;
+  sw = tg_w + sp_fit;
+  fl = -sw / 2;
+  roof = tg_up + cr_drop + 0.4;
+  module band() translate([-jig_w / 2, jig_base]) square([jig_w, jig_chord - jig_base]);
+  linear_extrude(jig_face)
+    difference() {
+      union() {
+        band();
+        translate([-jig_strip / 2, jig_chord]) square([jig_strip, roof + 0.5 - jig_chord]);
+      }
+      translate([cr_screws[0][0], cr_screws[0][1]]) circle(d = 9.5);
+    }
+  translate([0, 0, jig_face]) {
+    linear_extrude(cr_t)
+      difference() { band(); circle(d = cr_d + 0.3); }
+    linear_extrude(jig_key_h)
+      offset(r = 0.7) offset(delta = -0.7)
+        translate([-(sw - 0.3) / 2, fl + 0.15]) square([sw - 0.3, roof - fl - 0.3]);
   }
 }
 
 if (part == "wheel") wheel();
 if (part == "wall_plug") wall_plug();
 if (part == "wall_cradle") wall_cradle();
+if (part == "wall_cover") wall_cover();
+if (part == "wall_jig") wall_jig();
 if (part == "holder") holder();
 if (part == "cap") cap();
 if (part == "collar") collar();
