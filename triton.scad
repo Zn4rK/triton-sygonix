@@ -39,8 +39,8 @@ collar_bore = 23.6;
 gap_w = 8;
 // Mellan två ribbspår
 gap_a = 294.5;
-// Hylsans längd in i röret (totalt 7,4 mm med flänsen)
-collar_len = 5.4;
+// Hylsans längd in i röret (totalt 7,0 mm med flänsen)
+collar_len = 5.0;
 // Grundare ribbspår än medbringaren, lämnar en tunn hud mot hålet
 collar_slot_d = 1.0;
 flange_d = 29.5;
