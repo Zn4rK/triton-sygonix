@@ -6,7 +6,7 @@ from manifold3d import Manifold, CrossSection, set_circular_segments
 set_circular_segments(160)
 tube_id=28.2; angles=[0,49,180,229]; slot_w=0.85; slot_d=1.3
 fl_d=40.5; fl_t=3; ch=1.0; cap_od=28.4; total=25.4
-th_d=4.3        # hole the M5 thread cuts into (core diameter of M5 is about 4.1); same size all the way through
+th_d=4.5        # hole the screw cuts its thread into; the thread measures 4.6 mm across. Same size all the way through
 sl=CrossSection()
 for a in angles: sl+=CrossSection.square([slot_d+2,slot_w]).translate([tube_id/2-slot_d,-slot_w/2]).rotate(a)
 h=total-fl_t

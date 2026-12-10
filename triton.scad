@@ -146,8 +146,8 @@ hd_d = 7.8;
 hd_h = 4.9;
 // Framkantens höjd över mitten = kanalens golv. Lyftet som krävs är sc_yf + skallens radie
 sc_yf = 3.3;
-// Hål som M5-gängan skär sig in i, samma diameter rakt igenom
-th_d = 4.3;
+// Hål som skruven skär sina gängor i (gängan mäter 4,6 mm), samma diameter rakt igenom
+th_d = 4.5;
 // Över den här höjden är sätet lika brett som motorsidans, så att samma jiggnyckel passar
 sc_step = 1.2;
 // Cappens totala längd
@@ -457,6 +457,8 @@ module wall_cover() {
           difference() {
             intersection() { cradle_path2d(); circle(d = cr_d); }
             translate([-20, -20]) square([sw / 2 + 20.05, tg_up + 20.05]);
+            // Inget får hänga under kanalens golv, då går locket inte att skjuta in eller ut
+            translate([-20, -20]) square([cr_d / 2 - 4 + 20, yf + 20]);
           }
         for (rx = [0, 13])
           translate([rx, roof - 0.6 + cv_rib]) circle(r = 0.6);
@@ -550,6 +552,8 @@ module wall_cover_screw() {
           difference() {
             intersection() { screw_path2d(); circle(d = cr_d); }
             translate([-20, -20]) square([sc_r + 20.4, hd_d / 2 + 20.35]);
+            // Inget får hänga under kanalens golv, då går locket inte att skjuta in
+            translate([-20, -20]) square([cr_d / 2 - 4 + 20, sc_yf + 20]);
           }
         for (rx = [0, 13])
           translate([rx, sc_roof - 0.6 + cv_rib]) circle(r = 0.6);

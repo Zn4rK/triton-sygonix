@@ -46,6 +46,9 @@ path+=CrossSection([[(cr_d/2-4,floor+cr_drop),(cr_d/2+1,floor+cr_drop-2.5),(cr_d
 cv_fit=0.03; cv_t=cr_t-0.2; cv_rib=0.25
 yf=floor+cr_drop
 cover=(path ^ CrossSection.circle(cr_d/2))-CrossSection.square([sw/2+0.05+20,tg_up+0.05+20]).translate([-20,-20])
+# nothing may hang below the channel floor, or the plug catches on the seat's front wall
+# when it slides in or out. Only the flared mouth goes lower.
+cover-=CrossSection.square([cr_d/2-4+20,yf+20]).translate([-20,-20])
 cover=cover.offset(-cv_fit)
 for rx in (0.0,13.0):
     cover+=CrossSection.circle(0.6).translate([rx,roof-cv_fit-0.6+cv_fit+cv_rib])
@@ -106,12 +109,26 @@ spath+=CrossSection([[(cr_d/2-4,sc_yf),(cr_d/2+1,sc_yf-2.5),(cr_d/2+1,sc_roof+2.
 scradle=drill((CrossSection.circle(cr_d/2)-spath).extrude(sc_t),sc_t)
 # its cover plug: clears the head from above (0.35 mm) and has the same ribs and pry gap
 scover=(spath ^ CrossSection.circle(cr_d/2))-CrossSection.square([sc_r+0.4+20,hd_d/2+0.35+20]).translate([-20,-20])
+# nothing may hang below the channel floor, or the plug cannot slide in from the front
+# (the widened upper seat used to leave a tab there). Only the flared mouth goes lower.
+scover-=CrossSection.square([cr_d/2-4+20,sc_yf+20]).translate([-20,-20])
 scover=scover.offset(-cv_fit)
 for rx in (0.0,13.0):
     scover+=CrossSection.circle(0.6).translate([rx,sc_roof-0.6+cv_rib])
 spy=sc_yf-0.5*(px-(cr_d/2-4))
 scover-=CrossSection([[(px,spy),(px,spy-6),(cr_d/2+1,spy-6),(cr_d/2+1,spy-0.5*(pry_len+1)+pry_gap*(pry_len+1)/pry_len)]])
 scover_m=scover.extrude(sc_t-0.2)
+def insertion_check(name,cov2d,hold_path,obstacle,ribs_y):
+    solid=CrossSection.circle(cr_d/2)-hold_path             # holder material
+    body=cov2d ^ CrossSection.square([80,ribs_y+40]).translate([-40,-40])   # ignore the friction ribs on top
+    worst=0
+    for i in range(0,61):
+        d=i*0.5
+        moved=body.translate([d,0])
+        worst=max(worst,(moved ^ solid).area(),(moved ^ obstacle).area())
+    print('insertion',name,'worst overlap mm2:',round(worst,3))
+insertion_check('motor',cover,path,tongue(tg_w,tg_up),roof-0.2)
+insertion_check('screw',scover,spath,CrossSection.circle(hd_d/2),sc_roof-0.2)
 print(plug.status(),cradle.status(),cover_m.status(),scradle.status(),scover_m.status(),jig_m.status(),len(cover_m.decompose()),len(scover_m.decompose()),'wall to motor face',cr_t,'parts',len(cradle.decompose()))
 def tm(m):
     me=m.to_mesh(); return trimesh.Trimesh(np.array(me.vert_properties)[:,:3],np.array(me.tri_verts),process=False)
