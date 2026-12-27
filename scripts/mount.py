@@ -66,7 +66,7 @@ cover_m=cover.extrude(cv_t)
 # motor side and the screw side, and it is symmetric - so one jig fits all four holders.
 # All three screws can be driven with the jig in place. Pull it straight off afterwards.
 jig_gap=8.0          # ceiling to the top of the holder: the lift needed to get the tongue in, plus a little
-jig_w=cr_d+40.0; jig_face=2.0; jig_chord=14.0; jig_strip=16.0; jig_key_h=3.5
+jig_w=cr_d+70.0; jig_face=2.0; jig_chord=14.0; jig_strip=16.0; jig_key_h=3.5
 jig_ring=3.2; jig_grip=0.1
 jig_top=cr_d/2+jig_gap
 def make_jig(key,key_bottom):
