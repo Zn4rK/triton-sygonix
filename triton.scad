@@ -127,8 +127,8 @@ pry_len = 3;
 // Jigg: avstånd från taket till hållarens överkant (lyftet som krävs för att
 // få i tungan, plus lite till)
 jig_gap = 8;
-// 35 mm utanför hållaren på varje sida: balkens ände mot bakre väggen ger avståndet dit
-jig_w = cr_d + 70;
+// 45 mm utanför hållaren på varje sida: balkens ände mot bakre väggen ger avståndet dit
+jig_w = cr_d + 90;
 jig_face = 2;
 // Bandets nederkant mot taket, ringens väggtjocklek, ribbornas grepp
 jig_chord = 14;
